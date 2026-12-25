@@ -25,10 +25,10 @@
     seatBands: [5, 10, 15, 20, null],
     seatRates: {
       tm: [100000, 80000, 65000, 55000, 50000],
-      pat: [100000, 80000, 65000, 55000, 50000],     // placeholder: same as Trademark
-      lit: [100000, 80000, 65000, 55000, 50000],     // placeholder: same as Trademark
-      con: [100000, 80000, 65000, 55000, 50000],     // placeholder: same as Trademark
-      master: [200000, 160000, 130000, 110000, 100000] // placeholder: twice Trademark
+      pat: [120000, 96000, 78000, 66000, 60000],
+      lit: [60000, 48000, 39000, 33000, 30000],
+      con: [50000, 40000, 32500, 27500, 25000],
+      master: [250000, 200000, 162500, 137500, 125000]
     },
     seatMode: "band", // "band": the band reached prices every seat; "slab": each band at its own rate
 
@@ -69,7 +69,7 @@
     phone: "+91 81305 88175"
   };
 
-  var LS_RATES = "lw-ent-rates-v2", LS_DRAFT = "lw-ent-draft-v1", LS_SAVED = "lw-ent-saved-v1";
+  var LS_RATES = "lw-ent-rates-v3", LS_DRAFT = "lw-ent-draft-v1", LS_SAVED = "lw-ent-saved-v1";
 
   /* ============================ helpers ============================ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -325,7 +325,7 @@
       h += "<tr><th>" + bandLabel(R.seatBands, i, String) + "</th>" + SUITES.map(function (s) { return "<td>" + rin("seatRates." + s[0] + "." + i, 1000) + "</td>"; }).join("") + "</tr>";
     });
     h += "</tbody></table>" + modeSel("seatMode") +
-      '<p class="fine">Bands count the seats of each kind separately. Only the Trademark column was given; Patent, Litigation and Contract copy it and Master is set at twice, until you change them.</p>';
+      '<p class="fine">Bands count the seats of each kind separately. Every kind steps down like Trademark: 100%, 80%, 65%, 55% and 50% of its first rate.</p>';
 
     h += "<h3>Rollout and data migration (one-time)</h3><div class=\"grid2\">" + field("Rollout fee, with 2 training sessions", "rolloutBase", 1000) + "</div>" +
       "<table class=\"rt rt--two\"><thead><tr><th>Data</th><th>₹ per GB</th></tr></thead><tbody>";
