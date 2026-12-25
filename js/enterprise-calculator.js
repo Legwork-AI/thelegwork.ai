@@ -44,7 +44,7 @@
     perUser: 0,
 
     // Server & storage, AWS Mumbai list prices (USD).
-    usdInr: 90,
+    usdInr: 85,
     storageUsdGbMonth: 0.025,   // S3 Standard
     backupCopies: 1,            // extra copies of the data kept as backup
     serverBands: [10, 25, 50, null],
@@ -140,6 +140,8 @@
 
   /* ============================ state ============================ */
   var R = merge(DEFAULTS, read(LS_RATES, null));
+  if (R.usdInr === 90 && !read("lw-ent-usd85", 0)) { R.usdInr = 85; write(LS_RATES, R); } // the old default, once
+  write("lw-ent-usd85", 1);
   function blank() {
     var today = new Date(), until = new Date(); until.setDate(until.getDate() + 15);
     var saved = read(LS_SAVED, []);
