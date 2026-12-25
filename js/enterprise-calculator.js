@@ -53,8 +53,7 @@
     awsMarkupPct: 0,
 
     // AI usage estimate.
-    credits: { tm: 20000, pat: 20000, lit: 20000, con: 20000, master: 40000 }, // per seat per month
-    inrPerCredit: 0.5,
+    aiUsdPerDraft: 0.7,         // AI cost of one draft, US$
     aiBufferPct: 0,
 
     gstPct: 18
@@ -150,7 +149,7 @@
       firmName: "", firmAddress: "", firmCity: "", firmGstin: "",
       contactName: "", contactRole: "", contactEmail: "", contactPhone: "",
       tmSeats: "", patSeats: "", litSeats: "", conSeats: "", masterSeats: "",
-      discount: "", users: "", dataVolume: "", dataUnit: "GB",
+      discount: "", users: "", drafts: "", dataVolume: "", dataUnit: "GB",
       docketing: "no", docketingUsers: "",
       showAws: true, showAi: true, showWorking: true, note: ""
     };
@@ -192,13 +191,10 @@
     };
     o.aws.total = F.showAws ? o.aws.storage + o.aws.server + o.aws.infra : 0;
 
-    o.ai = { lines: [], total: 0 };
-    o.seats.forEach(function (s) {
-      var amt = s.n * R.credits[s.key] * R.inrPerCredit * 12 * (1 + R.aiBufferPct / 100);
-      o.ai.lines.push({ name: SUITE_SHORT[s.key], n: s.n, credits: R.credits[s.key], amount: amt });
-      o.ai.total += amt;
-    });
-    if (!F.showAi) o.ai.total = 0;
+    o.drafts = Math.floor(num(F.drafts));
+    o.ai = { perDraft: R.aiUsdPerDraft * R.usdInr * (1 + R.aiBufferPct / 100) };
+    o.ai.month = o.drafts * o.ai.perDraft;
+    o.ai.total = F.showAi ? o.ai.month * 12 : 0;
 
     o.recurring = o.annual + o.aws.total + o.ai.total;
     o.gstRate = R.gstPct / 100;
@@ -232,6 +228,7 @@
 
     var scope = o.seats.map(function (s) { return s.n + " " + SUITE_SHORT[s.key] + (s.n === 1 ? " seat" : " seats"); });
     if (o.users) scope.push(o.users + (o.users === 1 ? " user" : " users"));
+    if (o.drafts) scope.push("About " + group(o.drafts) + " drafts a month");
     if (o.gb) scope.push(qty(o.gb) + " GB of data");
     scope.push(o.docketing ? "Docketing" + (o.docketingUsers ? " · " + o.docketingUsers + " users" : "") : "No Docketing");
 
@@ -272,9 +269,8 @@
 
     // D. AI
     if (F.showAi) {
-      rows = o.ai.lines.map(function (l) {
-        return row(esc(l.name) + " · " + l.n + (l.n === 1 ? " seat" : " seats"), group(l.credits) + " AI credits per seat a month", inr(l.amount));
-      }).join("") || row("No seats entered", "", inr(0));
+      rows = row("AI drafting · about " + group(o.drafts) + " drafts a month",
+        w ? group(o.drafts) + " drafts × " + inr(o.ai.perDraft) + " a draft × 12 months" : "About " + group(o.drafts * 12) + " drafts a year", inr(o.ai.total));
       h += table((F.showAws ? "D" : "C") + " · AI usage", "Estimate for a year · billed at actuals", rows, "Estimated AI usage", o.ai.total);
     }
 
@@ -347,9 +343,8 @@
     R.serverBands.forEach(function (b, i) { h += "<tr><th>" + bandLabel(R.serverBands, i, String) + "</th><td>" + rin("serverUsdMonth." + i) + "</td></tr>"; });
     h += "</tbody></table>";
 
-    h += "<h3>AI usage estimate</h3><div class=\"grid5\">" +
-      SUITES.map(function (s) { return field(SUITE_SHORT[s[0]] + " credits / seat / month", "credits." + s[0], 1000); }).join("") + "</div>" +
-      "<div class=\"grid3\">" + field("₹ per credit", "inrPerCredit") + field("Buffer (%)", "aiBufferPct") + field("GST (%)", "gstPct") + "</div>";
+    h += "<h3>AI usage estimate</h3><div class=\"grid3\">" + field("AI cost per draft, US$", "aiUsdPerDraft") + field("Buffer (%)", "aiBufferPct") + field("GST (%)", "gstPct") + "</div>" +
+      '<p class="fine">Drafts a month × cost per draft × ₹ per US$ (set under Server and storage) × 12.</p>';
     $("#rateCard").innerHTML = h;
   }
 
