@@ -100,3 +100,18 @@ input:disabled{background:var(--row);color:var(--muted)}
   .quote{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ---------- firm search ---------- */
+label[for]{margin-bottom:0}
+.ac{position:relative;margin-bottom:4px}
+.ac__list{position:absolute;left:0;right:0;top:100%;z-index:4;background:#fff;border:1px solid var(--blue);border-top:0;max-height:300px;overflow-y:auto;box-shadow:0 8px 18px rgba(20,40,60,.14)}
+.ac__item{display:block;width:100%;text-align:left;font:inherit;padding:8px 10px;border:0;border-bottom:1px solid var(--rule);background:#fff;color:var(--ink);cursor:pointer}
+.ac__item:last-child{border-bottom:0}
+.ac__item:hover,.ac__item.is-on{background:var(--band)}
+.ac__main{display:block;font-weight:600;font-size:13.5px}
+.ac__sub{display:block;font-size:12px;color:var(--muted)}
+.ac__note{padding:8px 10px;font-size:12px;color:var(--muted)}
+.keybox{margin:0 0 10px;font-size:12px}
+.keybox summary{cursor:pointer;color:var(--blue);font-weight:600}
+.keybox label{margin-top:8px}
+@media print{.ac__list{display:none}}

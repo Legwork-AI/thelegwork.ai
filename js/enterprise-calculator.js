@@ -1,6 +1,7 @@
 /* Enterprise quotation calculator (internal page, not linked from the site).
    External file only (CSP: script-src 'self'; no inline styles or scripts).
-   Nothing leaves the browser: quotations and the rate card live in localStorage.
+   Quotations and the rate card live in localStorage. The only network call is the
+   firm search, which sends what is typed in Firm name to Google Places.
 
    ===================== RATE CARD DEFAULTS — edit here =====================
    All figures INR unless a key says USD. Every one of them can also be changed
@@ -402,6 +403,82 @@
     window.print();
     setTimeout(function () { document.title = old; }, 500);
   });
+
+  /* ============================ firm search (Google Places) ============================
+     Calls the Places API (New) web service directly; no Google script is loaded.
+     The key is typed into the page and kept in this browser, never in this file. */
+  var LS_KEY = "lw-ent-gkey", PLACES = "https://places.googleapis.com/v1/";
+  var gKey = read(LS_KEY, ""), session = "", timer = 0, seq = 0, picks = [], on = -1;
+  var firmIn = $("#firmName"), firmList = $("#firmList");
+  function hint(msg) { $("#firmHint").textContent = msg || (gKey ? "" : "Firm search is off until a Google Places API key is saved below."); }
+  function token() { return session || (session = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2))); }
+  function closeList() { firmList.hidden = true; firmList.innerHTML = ""; picks = []; on = -1; firmIn.setAttribute("aria-expanded", "false"); }
+  function places(path, opts) {
+    opts.headers = Object.assign({ "X-Goog-Api-Key": gKey }, opts.headers || {});
+    return fetch(PLACES + path, opts).then(function (r) {
+      return r.json().then(function (j) { if (!r.ok) throw new Error((j.error && j.error.message) || "HTTP " + r.status); return j; });
+    });
+  }
+  function search(text) {
+    var mine = ++seq;
+    places("places:autocomplete", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ input: text, sessionToken: token(), regionCode: "in", languageCode: "en" }) })
+      .then(function (j) {
+        if (mine !== seq) return;
+        picks = (j.suggestions || []).map(function (s) { return s.placePrediction; }).filter(Boolean);
+        on = -1; hint("");
+        firmList.innerHTML = picks.length ? picks.map(function (p, i) {
+          var f = p.structuredFormat || {}, main = (f.mainText && f.mainText.text) || (p.text && p.text.text) || "";
+          return '<button type="button" class="ac__item" role="option" data-i="' + i + '"><span class="ac__main">' + esc(main) +
+            '</span><span class="ac__sub">' + esc((f.secondaryText && f.secondaryText.text) || "") + "</span></button>";
+        }).join("") : '<div class="ac__note">No match on Google. Keep typing, or enter the firm by hand.</div>';
+        firmList.hidden = false; firmIn.setAttribute("aria-expanded", "true");
+      })
+      .catch(function (e) { if (mine === seq) { closeList(); hint("Firm search failed: " + e.message); } });
+  }
+  function pick(i) {
+    var p = picks[i]; if (!p) return;
+    var tok = token(); session = ""; closeList(); hint("Fetching the address…");
+    places("places/" + encodeURIComponent(p.placeId) + "?sessionToken=" + encodeURIComponent(tok) + "&languageCode=en",
+      { headers: { "X-Goog-FieldMask": "displayName,formattedAddress,addressComponents" } })
+      .then(function (d) {
+        var comp = function (t) { var c = (d.addressComponents || []).filter(function (x) { return (x.types || []).indexOf(t) > -1; })[0]; return c ? c.longText : ""; };
+        var name = (d.displayName && d.displayName.text) || F.firmName;
+        var city = comp("locality") || comp("postal_town") || comp("administrative_area_level_3");
+        var state = comp("administrative_area_level_1"), pin = comp("postal_code"), country = comp("country");
+        var drop = [name, city, state, pin, country, (state + " " + pin).trim()].filter(Boolean).map(function (s) { return s.toLowerCase(); });
+        F.firmName = name;
+        F.firmAddress = (d.formattedAddress || "").split(/,\s*/).filter(function (part) { return part && drop.indexOf(part.toLowerCase()) < 0; }).join(", ");
+        F.firmCity = [city, [state, pin].filter(Boolean).join(" ")].filter(Boolean).join(", ") + (country && country !== "India" ? ", " + country : "");
+        write(LS_DRAFT, F); fill(); render(); hint("Address filled from Google. Check it before sending.");
+      })
+      .catch(function (e) { hint("Could not fetch the address: " + e.message); });
+  }
+  firmIn.addEventListener("input", function () {
+    clearTimeout(timer); seq++;
+    var text = firmIn.value.trim();
+    if (!gKey || text.length < 3) { closeList(); return; }
+    timer = setTimeout(function () { search(text); }, 300);
+  });
+  firmIn.addEventListener("keydown", function (e) {
+    if (firmList.hidden || !picks.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      on = (on + (e.key === "ArrowDown" ? 1 : -1) + picks.length) % picks.length;
+      $$(".ac__item", firmList).forEach(function (b, i) { b.classList.toggle("is-on", i === on); });
+    } else if (e.key === "Enter" && on > -1) { e.preventDefault(); pick(on); }
+    else if (e.key === "Escape") closeList();
+  });
+  firmList.addEventListener("mousedown", function (e) { e.preventDefault(); }); // keep focus so the click lands
+  firmList.addEventListener("click", function (e) {
+    var b = e.target.closest(".ac__item"); if (b) pick(+b.getAttribute("data-i"));
+  });
+  firmIn.addEventListener("blur", function () { setTimeout(closeList, 150); });
+  $("#btnKey").addEventListener("click", function () {
+    gKey = $("#gKey").value.trim(); write(LS_KEY, gKey); $("#gKey").value = "";
+    $("#keyBox").open = false; hint(gKey ? "Key saved in this browser. Type a firm name to search." : "");
+  });
+  hint(""); if (!gKey) $("#keyBox").open = true;
 
   fill(); renderRates(); refreshSaved(); render();
 })();

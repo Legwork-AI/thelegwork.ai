@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; connect-src https://places.googleapis.com">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Enterprise quotation calculator | Legwork</title>
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16">
-<link rel="stylesheet" href="/css/enterprise-calculator.css">
-<script defer src="/js/enterprise-calculator.js?v=5"></script>
+<link rel="stylesheet" href="/css/enterprise-calculator.css?v=2">
+<script defer src="/js/enterprise-calculator.js?v=6"></script>
 </head>
 <body>
 
@@ -41,7 +41,17 @@
 
     <fieldset>
       <legend>Firm details</legend>
-      <label>Firm name<input type="text" data-f="firmName" autocomplete="off"></label>
+      <label for="firmName">Firm name</label>
+      <div class="ac">
+        <input type="text" id="firmName" data-f="firmName" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="firmList" aria-autocomplete="list" placeholder="Type a firm name to search Google">
+        <div class="ac__list" id="firmList" role="listbox" hidden></div>
+      </div>
+      <p class="fine" id="firmHint"></p>
+      <details class="keybox" id="keyBox">
+        <summary>Firm search set-up</summary>
+        <label>Google Places API key (kept in this browser only)<input type="password" id="gKey" autocomplete="off" spellcheck="false"></label>
+        <button type="button" id="btnKey" class="btn btn--ghost">Save key</button>
+      </details>
       <label>Address<textarea rows="2" data-f="firmAddress"></textarea></label>
       <div class="grid2">
         <label>City / State<input type="text" data-f="firmCity"></label>
