@@ -30,13 +30,13 @@
       con: [100000, 80000, 65000, 55000, 50000],     // placeholder: same as Trademark
       master: [200000, 160000, 130000, 110000, 100000] // placeholder: twice Trademark
     },
-    seatMode: "slab", // "slab": each band at its own rate; "band": the band reached prices every seat
+    seatMode: "band", // "band": the band reached prices every seat; "slab": each band at its own rate
 
     // One-time rollout: base fee (with 2 in-office training sessions) + data migration per GB.
     rolloutBase: 50000,
     migBands: [50, 200, 500, 800, 2 * TB, 3 * TB, null],
     migRates: [1000, 700, 500, 400, 200, 150, 100],
-    migMode: "slab",
+    migMode: "band",
 
     // Docketing and users (annual).
     docketingAnnual: 54000,
@@ -70,7 +70,7 @@
     phone: "+91 81305 88175"
   };
 
-  var LS_RATES = "lw-ent-rates-v1", LS_DRAFT = "lw-ent-draft-v1", LS_SAVED = "lw-ent-saved-v1";
+  var LS_RATES = "lw-ent-rates-v2", LS_DRAFT = "lw-ent-draft-v1", LS_SAVED = "lw-ent-saved-v1";
 
   /* ============================ helpers ============================ */
   var $ = function (s, r) { return (r || document).querySelector(s); };
