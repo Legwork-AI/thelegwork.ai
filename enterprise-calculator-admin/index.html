@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise quotation calculator | Legwork</title>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16">
+<link rel="stylesheet" href="/css/enterprise-calculator.css">
+<script defer src="/js/enterprise-calculator.js"></script>
+</head>
+<body>
+
+<header class="bar">
+  <img src="/assets/logo-blue.svg" alt="Legwork" width="138" height="22">
+  <span class="bar__title">Enterprise quotation calculator</span>
+  <span class="bar__tag">Internal</span>
+</header>
+
+<main class="wrap">
+
+  <section class="panel" aria-label="Quotation inputs">
+
+    <div class="saved">
+      <select id="savedList" aria-label="Saved quotations"><option value="">Saved quotations…</option></select>
+      <button type="button" id="btnLoad" class="btn btn--ghost">Open</button>
+      <button type="button" id="btnDelete" class="btn btn--ghost">Delete</button>
+      <button type="button" id="btnNew" class="btn btn--ghost">New</button>
+    </div>
+
+    <fieldset>
+      <legend>Quotation</legend>
+      <div class="grid3">
+        <label>Quotation no.<input type="text" data-f="number"></label>
+        <label>Date<input type="date" data-f="date"></label>
+        <label>Valid until<input type="date" data-f="validUntil"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Firm details</legend>
+      <label>Firm name<input type="text" data-f="firmName" autocomplete="off"></label>
+      <label>Address<textarea rows="2" data-f="firmAddress"></textarea></label>
+      <div class="grid2">
+        <label>City / State<input type="text" data-f="firmCity"></label>
+        <label>GSTIN (optional)<input type="text" data-f="firmGstin"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Contact person</legend>
+      <div class="grid2">
+        <label>Name<input type="text" data-f="contactName" autocomplete="off"></label>
+        <label>Designation<input type="text" data-f="contactRole"></label>
+        <label>Email<input type="email" data-f="contactEmail" autocomplete="off"></label>
+        <label>Phone<input type="tel" data-f="contactPhone" autocomplete="off"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Seats</legend>
+      <div class="grid5">
+        <label>Trademark<input type="number" min="0" step="1" data-f="tmSeats"></label>
+        <label>Patent<input type="number" min="0" step="1" data-f="patSeats"></label>
+        <label>Litigation<input type="number" min="0" step="1" data-f="litSeats"></label>
+        <label>Contract<input type="number" min="0" step="1" data-f="conSeats"></label>
+        <label>Master<input type="number" min="0" step="1" data-f="masterSeats"></label>
+      </div>
+      <div class="grid2">
+        <label>Discount on platform fee (%)<input type="number" min="0" max="100" step="0.5" data-f="discount"></label>
+        <label>Number of users<input type="number" min="0" step="1" data-f="users"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Data volume</legend>
+      <div class="vol">
+        <label>Volume<input type="number" min="0" step="any" data-f="dataVolume"></label>
+        <label>Unit
+          <select data-f="dataUnit"><option value="GB">GB</option><option value="TB">TB</option></select>
+        </label>
+        <p class="vol__out" id="volOut"></p>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Docketing</legend>
+      <div class="grid2">
+        <label>Docketing
+          <select data-f="docketing"><option value="no">No</option><option value="yes">Yes</option></select>
+        </label>
+        <label>Docketing users<input type="number" min="0" step="1" data-f="docketingUsers"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>In the quotation</legend>
+      <label class="check"><input type="checkbox" data-f="showAws"> Server &amp; storage estimate (AWS)</label>
+      <label class="check"><input type="checkbox" data-f="showAi"> AI cost estimate</label>
+      <label class="check"><input type="checkbox" data-f="showWorking"> Show the slab working on each line</label>
+      <label>Note to the firm (optional)<textarea rows="2" data-f="note"></textarea></label>
+    </fieldset>
+
+    <details class="rates" id="rates">
+      <summary>Rate card <span class="rates__hint">every figure the quotation is built from</span></summary>
+      <div id="rateCard"></div>
+      <button type="button" id="btnResetRates" class="btn btn--ghost">Reset rate card to defaults</button>
+    </details>
+
+    <div class="actions">
+      <button type="button" id="btnSave" class="btn">Save quotation</button>
+      <button type="button" id="btnPrint" class="btn btn--primary">Print / Save as PDF</button>
+    </div>
+    <p class="fine" id="status">Quotations and the rate card are kept in this browser only.</p>
+  </section>
+
+  <section class="sheet" aria-label="Quotation">
+    <article class="quote" id="quote"></article>
+  </section>
+
+</main>
+
+</body>
+</html>
