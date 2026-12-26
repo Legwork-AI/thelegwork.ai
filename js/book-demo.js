@@ -198,6 +198,7 @@
     form.hidden = true; done.hidden = false;
     done.focus();
     done.scrollIntoView({ block: "center" });
+    if (typeof window.fbq === "function") window.fbq("track", "Lead", { content_name: "Demo booking", content_category: j.mode });
     if (typeof window.gtag === "function") window.gtag("event", "generate_lead", { method: "book_demo", demo_type: j.mode });
   }
 
