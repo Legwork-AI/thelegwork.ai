@@ -192,6 +192,9 @@
     document.getElementById("bd-done-text").textContent = j.invited
       ? "A Google Calendar invitation is on its way to " + (j.email || "your inbox") + (j.mode === "offline" ? "." : ", with the Google Meet link.") + " If you do not see it, check the spam folder."
       : "We have your booking. A calendar invitation will reach " + (j.email || "your inbox") + " shortly.";
+    var when = j.when || (niceDate(state.date) + ", " + niceTime(state.time) + " IST");
+    var message = "Hi Deepansh, I have booked a Legwork demo for " + when + " (" + (j.mode === "offline" ? "at our office" : "online") + "). I am " + value("name") + " from " + value("firm") + ".";
+    document.getElementById("bd-done-wa").href = "https://wa.me/918130588175?text=" + encodeURIComponent(message);
     form.hidden = true; done.hidden = false;
     done.focus();
     done.scrollIntoView({ block: "center" });
