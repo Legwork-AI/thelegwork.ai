@@ -116,3 +116,6 @@ label[for]{margin-bottom:0}
 .keybox label{margin-top:8px}
 @media print{.ac__list{display:none}}
 .q-t tfoot .q-year td{font-weight:normal;background:var(--row);border-top:.6pt solid var(--rule)}
+.q-sum{width:100%;margin-top:0;border-top:0}
+.q-sum th{padding:1.5mm 2.4mm;background:var(--band);color:var(--blue);font-size:7.8pt;letter-spacing:.5px;text-transform:uppercase;border-bottom:.6pt solid var(--rule)}
+.q-sum .q-num{width:34mm}
