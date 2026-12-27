@@ -115,3 +115,4 @@ label[for]{margin-bottom:0}
 .keybox summary{cursor:pointer;color:var(--blue);font-weight:600}
 .keybox label{margin-top:8px}
 @media print{.ac__list{display:none}}
+.q-t tfoot .q-year td{font-weight:normal;background:var(--row);border-top:.6pt solid var(--rule)}

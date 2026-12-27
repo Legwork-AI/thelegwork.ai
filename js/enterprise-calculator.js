@@ -211,9 +211,9 @@
     return '<tr' + (cls ? ' class="' + cls + '"' : "") + '><td>' + desc + (sub ? '<span class="q-sub">' + sub + "</span>" : "") +
       '</td><td class="q-num">' + amount + "</td></tr>";
   }
-  function table(title, aside, rows, totalLabel, total) {
+  function table(title, aside, rows, totalLabel, total, yearLabel, year) {
     return '<div class="q-sec"><h2>' + title + "</h2><small>" + aside + '</small></div><table class="q-t"><tbody>' + rows +
-      '</tbody><tfoot><tr><td>' + totalLabel + '</td><td class="q-num">' + inr(total) + "</td></tr></tfoot></table>";
+      '</tbody><tfoot><tr><td>' + totalLabel + '</td><td class="q-num">' + inr(total) + "</td></tr>" + (yearLabel ? '<tr class="q-year"><td>' + yearLabel + '</td><td class="q-num">' + inr(year) + "</td></tr>" : "") + "</tfoot></table>";
   }
 
   function render() {
@@ -250,13 +250,13 @@
 
     // A. platform fee, shown per month (billed annually)
     var mo = function (n) { return inr(n / 12); };
-    var rows = o.seats.map(function (s) { return row(esc(s.name) + " · " + s.n, w ? s.working + " a year ÷ 12" : "", mo(s.amount)); }).join("");
+    var rows = o.seats.map(function (s) { return row(esc(s.name) + " · " + s.n, inr(s.amount) + " a year" + (w ? " (" + s.working + ")" : ""), mo(s.amount)); }).join("");
     if (!o.seats.length) rows = row("No seats entered", "", inr(0));
-    if (o.discount) rows += row("Discount on the platform fee · " + qty(o.discountPct) + "%", "", "− " + mo(o.discount), "q-less");
-    if (o.userFee) rows += row("Users · " + o.users, w ? o.users + " × " + inr(R.perUser) + " a year ÷ 12" : "", mo(o.userFee));
+    if (o.discount) rows += row("Discount on the platform fee · " + qty(o.discountPct) + "%", "− " + inr(o.discount) + " a year", "− " + mo(o.discount), "q-less");
+    if (o.userFee) rows += row("Users · " + o.users, inr(o.userFee) + " a year" + (w ? " (" + o.users + " × " + inr(R.perUser) + ")" : ""), mo(o.userFee));
     if (o.docketing) rows += row("Legwork IP Docketing for the firm" + (o.docketingUsers ? " · " + o.docketingUsers + " users" : ""),
-      w ? (R.docketingPerUser && o.docketingUsers ? inr(R.docketingAnnual) + " + " + o.docketingUsers + " × " + inr(R.docketingPerUser) : inr(o.docketingFee)) + " a year ÷ 12" : "", mo(o.docketingFee));
-    h += table("A · Platform fee", "Per month · billed annually, in advance", rows, "Platform fee per month", o.annual / 12);
+      inr(o.docketingFee) + " a year" + (w && R.docketingPerUser && o.docketingUsers ? " (" + inr(R.docketingAnnual) + " + " + o.docketingUsers + " × " + inr(R.docketingPerUser) + ")" : ""), mo(o.docketingFee));
+    h += table("A · Platform fee", "Per month · billed annually, in advance", rows, "Platform fee per month", o.annual / 12, "Annual platform fee, billed in advance", o.annual);
 
     // B. one-time rollout
     rows = row("Rollout fee", "Set-up of the firm's workspace, with 2 in-office training sessions", inr(R.rolloutBase));
@@ -268,26 +268,27 @@
       rows = row("Storage · " + qty(o.storedGb) + " GB", qty(o.gb) + " GB of data" + (R.backupCopies ? " with " + R.backupCopies + " backup " + (R.backupCopies === 1 ? "copy" : "copies") : ""), mo(o.aws.storage));
       rows += row("Application server", "Sized for " + (o.aws.sizeBy || 0) + " users, running all month", mo(o.aws.server));
       rows += row("Disk, snapshots and data transfer", "", mo(o.aws.infra));
-      h += table("C · Server and storage", "Estimate per month · AWS Mumbai pricing · billed at actuals", rows, "Estimated server and storage per month", o.aws.total / 12);
+      h += table("C · Server and storage", "Estimate per month · AWS Mumbai pricing · billed at actuals", rows, "Estimated server and storage per month", o.aws.total / 12, "Estimated for the year", o.aws.total);
     }
 
     // D. AI
     if (F.showAi) {
       rows = row("AI drafting · about " + group(o.drafts) + " drafts a month",
         w ? group(o.drafts) + " drafts × " + "₹" + o.ai.perDraft.toFixed(2) + " a draft" : "", mo(o.ai.total));
-      h += table((F.showAws ? "D" : "C") + " · AI usage", "Estimate per month · billed at actuals", rows, "Estimated AI usage per month", o.ai.total / 12);
+      h += table((F.showAws ? "D" : "C") + " · AI usage", "Estimate per month · billed at actuals", rows, "Estimated AI usage per month", o.ai.total / 12, "Estimated for the year", o.ai.total);
     }
 
     // summary
     var withGst = 1 + o.gstRate, month = o.recurring / 12;
     h += '<section class="q-sum"><table><tbody>' +
-      row("Platform fee per month", "Billed annually", mo(o.annual)) +
-      (F.showAws ? row("Server and storage per month, estimated", "", mo(o.aws.total)) : "") +
-      (F.showAi ? row("AI usage per month, estimated", "", mo(o.ai.total)) : "") +
-      row("Monthly cost", "", inr(month), "q-strong") +
+      row("Platform fee per month", "Billed annually: " + inr(o.annual) + " a year", mo(o.annual)) +
+      (F.showAws ? row("Server and storage per month, estimated", inr(o.aws.total) + " a year", mo(o.aws.total)) : "") +
+      (F.showAi ? row("AI usage per month, estimated", inr(o.ai.total) + " a year", mo(o.ai.total)) : "") +
+      row("Monthly cost", inr(o.recurring) + " a year", inr(month), "q-strong") +
       row("GST at " + qty(R.gstPct) + "%", "", inr(month * o.gstRate)) +
       row("Total per month", words(month * withGst), inr(month * withGst), "q-grand") +
-      row("Platform fee for the year", "Billed annually in advance, including GST", inr(o.annual * withGst)) +
+      row("Total for the year", "Including GST, without the one-time rollout", inr(o.recurring * withGst), "q-strong") +
+      row("Annual platform fee", "Billed in advance, including GST", inr(o.annual * withGst)) +
       row("One-time rollout and data migration", "Including GST", inr(o.oneTime * withGst)) +
       "</tbody></table></section>";
 
