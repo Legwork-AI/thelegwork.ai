@@ -296,7 +296,7 @@
       two("GST at " + qty(R.gstPct) + "%", "", o.recurring * o.gstRate) +
       two("Total, including GST", words(o.year2) + " a year", o.year2, "q-grand") +
       one("One-time rollout and data migration", "Including GST of " + inr(o.oneTime * o.gstRate), o.oneTime * withGst) +
-      one("First year in all", "The annual total and the one-time rollout, including GST", o.year1, "q-strong") +
+      two("First year in all", "The annual total and the one-time rollout, including GST; monthly is that spread over twelve months", o.year1, "q-strong") +
       "</tbody></table></section>";
 
     var terms = [
