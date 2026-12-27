@@ -248,14 +248,15 @@
       '</div><div><div class="q-h">Requirement</div><div class="q-chips">' +
       scope.map(function (c) { return "<span>" + esc(c) + "</span>"; }).join("") + "</div></div></section>";
 
-    // A. annual platform fee
-    var rows = o.seats.map(function (s) { return row(esc(s.name) + " · " + s.n, w ? s.working + " a year" : "", inr(s.amount)); }).join("");
+    // A. platform fee, shown per month (billed annually)
+    var mo = function (n) { return inr(n / 12); };
+    var rows = o.seats.map(function (s) { return row(esc(s.name) + " · " + s.n, w ? s.working + " a year ÷ 12" : "", mo(s.amount)); }).join("");
     if (!o.seats.length) rows = row("No seats entered", "", inr(0));
-    if (o.discount) rows += row("Discount on the platform fee · " + qty(o.discountPct) + "%", "", "− " + inr(o.discount), "q-less");
-    if (o.userFee) rows += row("Users · " + o.users, w ? o.users + " × " + inr(R.perUser) + " a year" : "", inr(o.userFee));
+    if (o.discount) rows += row("Discount on the platform fee · " + qty(o.discountPct) + "%", "", "− " + mo(o.discount), "q-less");
+    if (o.userFee) rows += row("Users · " + o.users, w ? o.users + " × " + inr(R.perUser) + " a year ÷ 12" : "", mo(o.userFee));
     if (o.docketing) rows += row("Legwork IP Docketing for the firm" + (o.docketingUsers ? " · " + o.docketingUsers + " users" : ""),
-      w && R.docketingPerUser && o.docketingUsers ? inr(R.docketingAnnual) + " + " + o.docketingUsers + " × " + inr(R.docketingPerUser) + " a year" : "", inr(o.docketingFee));
-    h += table("A · Annual platform fee", "Per year, in advance", rows, "Annual platform fee", o.annual);
+      w ? (R.docketingPerUser && o.docketingUsers ? inr(R.docketingAnnual) + " + " + o.docketingUsers + " × " + inr(R.docketingPerUser) : inr(o.docketingFee)) + " a year ÷ 12" : "", mo(o.docketingFee));
+    h += table("A · Platform fee", "Per month · billed annually, in advance", rows, "Platform fee per month", o.annual / 12);
 
     // B. one-time rollout
     rows = row("Rollout fee", "Set-up of the firm's workspace, with 2 in-office training sessions", inr(R.rolloutBase));
@@ -264,34 +265,34 @@
 
     // C. server & storage
     if (F.showAws) {
-      rows = row("Storage · " + qty(o.storedGb) + " GB", qty(o.gb) + " GB of data" + (R.backupCopies ? " with " + R.backupCopies + " backup " + (R.backupCopies === 1 ? "copy" : "copies") : ""), inr(o.aws.storage));
-      rows += row("Application server", "Sized for " + (o.aws.sizeBy || 0) + " users, running all year", inr(o.aws.server));
-      rows += row("Disk, snapshots and data transfer", "", inr(o.aws.infra));
-      h += table("C · Server and storage", "Estimate for a year · AWS Mumbai pricing · billed at actuals", rows, "Estimated server and storage", o.aws.total);
+      rows = row("Storage · " + qty(o.storedGb) + " GB", qty(o.gb) + " GB of data" + (R.backupCopies ? " with " + R.backupCopies + " backup " + (R.backupCopies === 1 ? "copy" : "copies") : ""), mo(o.aws.storage));
+      rows += row("Application server", "Sized for " + (o.aws.sizeBy || 0) + " users, running all month", mo(o.aws.server));
+      rows += row("Disk, snapshots and data transfer", "", mo(o.aws.infra));
+      h += table("C · Server and storage", "Estimate per month · AWS Mumbai pricing · billed at actuals", rows, "Estimated server and storage per month", o.aws.total / 12);
     }
 
     // D. AI
     if (F.showAi) {
       rows = row("AI drafting · about " + group(o.drafts) + " drafts a month",
-        w ? group(o.drafts) + " drafts × " + inr(o.ai.perDraft) + " a draft × 12 months" : "About " + group(o.drafts * 12) + " drafts a year", inr(o.ai.total));
-      h += table((F.showAws ? "D" : "C") + " · AI usage", "Estimate for a year · billed at actuals", rows, "Estimated AI usage", o.ai.total);
+        w ? group(o.drafts) + " drafts × " + "₹" + o.ai.perDraft.toFixed(2) + " a draft" : "", mo(o.ai.total));
+      h += table((F.showAws ? "D" : "C") + " · AI usage", "Estimate per month · billed at actuals", rows, "Estimated AI usage per month", o.ai.total / 12);
     }
 
     // summary
-    var gst = function (n) { return n * o.gstRate; }, sub1 = o.oneTime + o.recurring;
+    var withGst = 1 + o.gstRate, month = o.recurring / 12;
     h += '<section class="q-sum"><table><tbody>' +
-      row("One-time rollout and data migration", "", inr(o.oneTime)) +
-      row("Annual platform fee", "", inr(o.annual)) +
-      (F.showAws ? row("Server and storage, estimated", "", inr(o.aws.total)) : "") +
-      (F.showAi ? row("AI usage, estimated", "", inr(o.ai.total)) : "") +
-      row("Subtotal, first year", "", inr(sub1), "q-strong") +
-      row("GST at " + qty(R.gstPct) + "%", "", inr(gst(sub1))) +
-      row("Total for the first year", words(o.year1), inr(o.year1), "q-grand") +
-      row("Each year after the first", "Without the one-time rollout, including GST", inr(o.year2)) +
+      row("Platform fee per month", "Billed annually", mo(o.annual)) +
+      (F.showAws ? row("Server and storage per month, estimated", "", mo(o.aws.total)) : "") +
+      (F.showAi ? row("AI usage per month, estimated", "", mo(o.ai.total)) : "") +
+      row("Monthly cost", "", inr(month), "q-strong") +
+      row("GST at " + qty(R.gstPct) + "%", "", inr(month * o.gstRate)) +
+      row("Total per month", words(month * withGst), inr(month * withGst), "q-grand") +
+      row("Platform fee for the year", "Billed annually in advance, including GST", inr(o.annual * withGst)) +
+      row("One-time rollout and data migration", "Including GST", inr(o.oneTime * withGst)) +
       "</tbody></table></section>";
 
     var terms = [
-      ["Platform fee", "Annual, payable in advance. Covers the seats listed above for twelve months from go-live."],
+      ["Platform fee", "Shown per month and billed annually: the year's fee is payable in advance and covers the seats listed above for twelve months from go-live."],
       ["Rollout", "One-time, payable before go-live. Includes the firm's set-up, migration of the data volume stated above, and 2 in-office training sessions."]
     ];
     if (F.showAws || F.showAi) terms.push(["Estimates", (F.showAws && F.showAi ? "Server, storage and AI usage are" : F.showAws ? "Server and storage are" : "AI usage is") + " estimated for this requirement and billed at actuals; the amount billed will follow real use."]);
